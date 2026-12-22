@@ -1,0 +1,8 @@
+{"example":"Synthetic comparison of two diagnostic layers in one completed session."}
+{"tx":"0101","rx":["7E8 06 41 01 00 0C EB 6B"]}
+{"tx":"03","rx":["7E8 02 43 00"]}
+{"tx":"07","rx":["7E8 02 47 00"]}
+{"tx":"0A","rx":["7E9 02 4A 00"]}
+{"tx":"1901FF","rx":["7E8 06 59 01 FF 01 00 01"]}
+{"tx":"1902FF","rx":["7E8 07 59 02 FF 20 0A 21 6D"]}
+{"end":"done"}

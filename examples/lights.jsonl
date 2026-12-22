@@ -1,0 +1,8 @@
+{"scope":"synthetic_04B_only","synthetic":true}
+{"phase":"POS","obd_V":12.7}
+{"phase":"POS","frames_04B":[[0.1,"04B 01 01 0C 06 FF 04"],[0.6,"04B 01 01 0C 06 FF 04"],[1.1,"04B 01 01 0C 06 FF 04"]]}
+{"phase":"POS","obd_V":12.7}
+{"phase":"LOW","obd_V":12.6}
+{"phase":"LOW","frames_04B":[[0.2,"04B 80 01 0C 06 FF 04"],[0.7,"04B 80 01 0C 06 FF 04"],[1.2,"04B 80 01 0C 06 FF 04"]]}
+{"phase":"LOW","obd_V":12.6}
+{"end":"done","high_window":false,"partial":false}

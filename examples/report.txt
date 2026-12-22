@@ -1,0 +1,9 @@
+SYNTHETIC EXAMPLE FOR PARSER TESTING
+Quick test | Fictitious entries | No vehicle identity
+E2n9 - Right headlamp (SG SW R)
+B000055 Example only, stored
+SCN coding result unavailable in this example
+E1n9 - Left headlamp (SG SW L)
+B000156 Example only, stored
+N10/1 - Front SAM
+B000257 Example only, current

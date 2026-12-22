@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>W246 · Headlamp report reader</title>
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0; color:#152e3b; background:#edf2f4; font:16px/1.55 system-ui,sans-serif}
+    main, header > div {max-width:1100px; margin:auto; padding:0 24px}
+    header {background:#0d2737; color:#fff; padding:32px 0; border-top:4px solid #61dfbd}
+    header > div,.row,.actions {display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+    h1,h2,h3,p {margin:0}
+    h1 {font-size:clamp(26px,4vw,36px); letter-spacing:-.03em}
+    h2 {font-size:20px; line-height:1.35}
+    h3 {font-size:16px}
+    small {color:#81e7cd; font:600 13px ui-monospace,monospace; letter-spacing:1.4px}
+    header p {color:#d1dce5; font-size:15px; margin-top:5px}
+    .badge {color:#c6faed; border:1px solid #426b78; border-radius:20px; padding:6px 16px; font-size:14px}
+    .grid {display:grid; grid-template-columns:1.2fr 1fr; gap:20px; margin:22px 0}
+    section {background:white; border:1px solid #d5e0e6; border-radius:16px; padding:24px; min-width:0}
+    section p,li {color:#405967; font-size:15px; margin-top:10px}
+    .actions {justify-content:flex-start; margin:12px 0}
+    button {padding:10px 16px; font:600 14px system-ui,sans-serif; cursor:pointer; background:#086955; color:white; border:1px solid #086955; border-radius:8px; min-height:42px}
+    button:hover {background:#045444}
+    button.secondary {background:white; color:#245163; border-color:#adc4cd}
+    button.secondary:hover {background:#eef6fa}
+    button:disabled {opacity:.55; cursor:default}
+    :focus-visible {outline:3px solid #2a83c0; outline-offset:3px}
+    textarea {margin-top:14px; border:1px solid #bacbd4; background:#f8fafc; border-radius:8px; width:100%; font:14px/1.55 ui-monospace,monospace; resize:vertical; min-height:96px; padding:12px; color:#183748}
+    label {cursor:pointer; display:flex; gap:10px; align-items:start; font-size:14px; color:#334c5a; margin:16px 0}
+    input {accent-color:#086955; margin:4px 0 0}
+    [role=status] {font-size:14px; color:#365568; overflow-wrap:anywhere}
+    #portmsg {padding:10px 12px; border-radius:8px; background:#edf5f6}
+    article {border-top:1px solid #dbe5e8; padding-top:16px; margin-top:18px; overflow-wrap:anywhere}
+    .snippet {background:#eef4f7; padding:10px 14px; white-space:pre-wrap; overflow-wrap:anywhere; border-radius:7px; font:14px/1.55 ui-monospace,monospace; margin:5px 0 10px}
+    .module {color:#08634f; margin-top:15px}
+    summary {cursor:pointer; font-weight:600; color:#245163; font-size:14px}
+    details {margin-top:16px}
+    ul {margin:8px auto; padding-left:22px}
+    footer {margin:22px auto 30px; color:#48606c; font-size:14px; text-align:center}
+    @media(max-width:770px) {
+      .grid {grid-template-columns:1fr}
+      section {padding:18px}
+      header > div,main {padding-inline:14px}
+    }
+    @media print {
+      .grid,header .badge,button,details {display:none}
+      body,header {background:white; color:#102838}
+      header {padding:10px 0}
+      header p,header small {color:#30555e}
+      .snippet {break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <div>
+      <small>W246 &nbsp; / &nbsp; B 200 d &nbsp; / &nbsp; 2018</small>
+      <h1>Headlamp report reader</h1>
+      <p>Review saved diagnostic evidence. The page cannot query or program a headlamp.</p>
+    </div>
+    <span class="badge">Local processing · No uploads</span>
+  </div>
+</header>
+<main>
+  <noscript>Enable JavaScript locally to review a report.</noscript>
+  <div class="grid">
+    <section>
+      <h2>Review a saved report</h2>
+      <p>Paste text from a diagnostic report, including module headings and fault states. For a PDF, copy its text first. You can also load project logs.</p>
+      <textarea id="paste" maxlength="160000" rows="4" placeholder="Paste report text here…" aria-label="Diagnostic report text" spellcheck="false" autocomplete="off"></textarea>
+      <input id="files" type="file" accept=".txt,.log,.jsonl,.json,.csv" multiple hidden>
+      <div class="actions">
+        <button id="review">Review text</button>
+        <button class="secondary" id="choose">Open files</button>
+        <button class="secondary" id="sample">Try sample</button>
+      </div>
+      <div id="filemsg" role="status">TXT, LOG, CSV, JSON or JSONL · Up to 10 files, 3 MB each</div>
+    </section>
+    <section>
+      <h2>Check a vLinker FS <small style="color:#42636b">OPTIONAL</small></h2>
+      <p>Check adapter identity and OBD socket voltage. This cannot measure voltage at the lamp. The reader works without USB.</p>
+      <label><input type="checkbox" id="ready" autocomplete="off"><span>The vehicle is parked with the ignition off. Other diagnostic tools are closed. I can identify the vLinker FS port.</span></label>
+      <div class="actions"><button id="probe" disabled>Check adapter</button></div>
+      <div id="portmsg" role="status">No connection requested.</div>
+      <details>
+        <summary>Supported adapter and browser</summary>
+        <p>Use desktop Chrome or Edge with Web Serial. Select only your known vLinker FS. Other devices can share the FTDI USB ID <code>0403:6015</code>. Cancel if unsure.</p>
+        <p>The check expects ELM327 v2.3 and vLinker FS R2 at 115200 baud. It sends exactly three adapter queries on success and stops at the first mismatch. Disconnect the adapter from the vehicle afterwards.</p>
+      </details>
+    </section>
+  </div>
+  <section>
+    <div class="row">
+      <h2>Report findings</h2>
+      <div class="row">
+        <button class="secondary" id="print" disabled>Print findings</button>
+        <button class="secondary" id="clear">Clear view</button>
+      </div>
+    </div>
+    <div id="results" aria-live="polite"><p>Open a report or try the synthetic sample. No vehicle connection is required.</p></div>
+    <details>
+      <summary>How to interpret these results</summary>
+      <ul>
+        <li>Check each excerpt against the original report, its date and the vehicle equipment. Keep active and stored faults separate.</li>
+        <li>Look for E2n9 or SG SW R on the right, E1n9 or SG SW L on the left, and the front signal acquisition and actuation module (SAM).</li>
+        <li>A reference to SCN coding alone cannot confirm a successful operation or establish a need for coding. A missing code or a captured 04B frame cannot verify lamp operation.</li>
+        <li>The reader uses conservative text matching. Ambiguous or unfamiliar sections may be omitted. For simple CSV and JSON records, include the module and its fault in the same row or object. Use JSONL for project logs.</li>
+      </ul>
+    </details>
+  </section>
+  <footer>Remove identifiers before importing reports. Review excerpts for personal information before printing or sharing.</footer>
+</main>
+<script>
+"use strict";
+// Three adapter queries only. A matching USB bridge alone cannot identify its board.
+const usb = Object.freeze({usbVendorId: 0x0403, usbProductId: 0x6015});
+function check(ok, message) {
+  if (!ok) throw Error(message);
+}
+async function serialCheck(port) {
+  const info = port.getInfo();
+  check(info?.usbVendorId === usb.usbVendorId && info.usbProductId === usb.usbProductId,
+        'Unexpected USB bridge. Check the selected adapter.');
+  await port.open({baudRate: 115200, flowControl: 'none', dataBits: 8, stopBits: 1, parity: 'none'});
+  let reader, writer;
+  try {
+    reader = port.readable.getReader();
+    writer = port.writable.getWriter();
+    async function query(command, pattern) {
+      check(['ATI', 'STDI', 'ATRV'].includes(command), 'Unknown query.');
+      let timer;
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error('Adapter timed out.')), 2200);
+      });
+      try {
+        await Promise.race([writer.write(new TextEncoder().encode(command + '\r')), timeout]);
+        let buf = '';
+        while (!buf.includes('>')) {
+          const chunk = await Promise.race([reader.read(), timeout]);
+          check(!chunk.done, 'Adapter disconnected.');
+          buf += new TextDecoder().decode(chunk.value);
+          check(buf.length < 196, 'Unexpected reply length.');
+        }
+        check(/^[\x20-\x3d\x3f-\x7e\r\n]*>\s*$/.test(buf), 'Unexpected reply format.');
+        const lines = buf.split('>')[0].split(/[\r\n]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+        if (lines[0] === command) lines.shift();
+        check(lines.length === 1 && pattern.test(lines[0]), 'Unexpected reply to ' + command + '. Check stopped.');
+        return lines[0];
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    const fw = await query('ATI', /^ELM327 V2\.3$/);
+    const kind = await query('STDI', /^VLINKER FS R2$/);
+    const volts = await query('ATRV', /^\d{1,2}\.\d ?V$/);
+    return {fw, kind, volts};
+  } finally {
+    if (reader) {
+      try { await reader.cancel(); } catch {}
+      reader.releaseLock();
+    }
+    if (writer) {
+      try { await writer.abort(); } catch {}
+      writer.releaseLock();
+    }
+    await port.close();
+  }
+}
+
+function indexLog(t) {
+  const ids = new Set(), phases = [], lines = [];
+  let low = Infinity, high = -Infinity, frames = 0, end;
+  const rows = t.trim().split(/\r?\n/);
+  check(rows.length <= 50000, 'Too many log lines.');
+  for (const raw of rows) {
+    if (!raw.trim()) continue;
+    const row = JSON.parse(raw);
+    check(row && typeof row === 'object' && !Array.isArray(row), 'Invalid log record.');
+    check(!end || !('end' in end), 'Choose one session per log.');
+    end = row;
+    if (['1901FF','1902FF'].includes(row.tx) && Array.isArray(row.rx)) {
+      for (const s of row.rx) {
+        if (typeof s !== 'string') continue;
+        const m = s.match(/^([A-F0-9]{3}|[A-F0-9]{8}) (?:0[3-7]|1[0-9A-F] [0-9A-F]{2}) 59 (01|02)(?: [A-F0-9]{2})+$/);
+        if (m && row.tx.slice(2, 4) === m[2]) ids.add(m[1]);
+      }
+    }
+    if (row.cmd === 'ATRV' && /^\d{1,2}\.\d ?V$/.test(row.reply?.[0])) {
+      const v = parseFloat(row.reply[0]);
+      low = Math.min(low, v);
+      high = Math.max(high, v);
+    }
+    if (typeof row.obd_V === 'number' && row.obd_V >= 0 && row.obd_V <= 30) {
+      low = Math.min(low, row.obd_V);
+      high = Math.max(high, row.obd_V);
+    }
+    if (Array.isArray(row.frames_04B)) {
+      const payloads = new Set();
+      for (const f of row.frames_04B) {
+        if (Array.isArray(f) && typeof f[1] === 'string' && /^04B( [0-9A-F]{2}){6}$/.test(f[1])) {
+          frames++;
+          payloads.add(f[1].slice(4, 6));
+        }
+      }
+      if (payloads.size) phases.push([...payloads].join('/'));
+    }
+  }
+  if (end?.end !== 'done' || end.partial) lines.push('Incomplete or stopped session.');
+  const sorted = [...ids].sort();
+  if (ids.size) lines.push('Diagnostic reply IDs ' + sorted.slice(0, 20).join(', ') +
+    (ids.size > 20 ? '…' : '') + '. No headlamp identity established.');
+  if (frames) {
+    lines.push('04B frames ' + frames + ' · First bytes by window ' +
+      phases.slice(0, 20).join(' → ') + (phases.length > 20 ? '…' : ''));
+    lines.push(end.high_window === true ? 'High-beam window logged. Lever position unknown.' :
+      'No confirmed high-beam window.');
+  }
+  if (Number.isFinite(low)) lines.push('Adapter voltage ' + low.toFixed(1) + '–' + high.toFixed(1) + ' V.');
+  if (!frames && !ids.size) lines.push('No recognized diagnostic replies or 04B frames.');
+  return {kind: 'Saved connection log', lines, ids: sorted, frames, records: []};
+}
+
+const controls = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+function normalize(s) {
+  return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(controls, '').trim();
+}
+function mask(s) {
+  return s.replace(controls, '').replace(/\b[A-HJ-NPR-Z0-9]{17}\b/gi, '[vehicle ID]')
+    .replace(/[^\s@]+@[^\s@]+/g, '[address]').trim().slice(0, 245);
+}
+const right = /\b(?:E2N9|SG[\s_-]*SW[\s_-]*R|RIGHT (?:FRONT )?HEAD(?:LAMP|LIGHT)|FARO (?:DELANTERO )?DERECHO|SCHEINWERFER RECHTS)\b/;
+const left = /\b(?:E1N9|SG[\s_-]*SW[\s_-]*L|LEFT (?:FRONT )?HEAD(?:LAMP|LIGHT)|FARO (?:DELANTERO )?IZQUIERDO|SCHEINWERFER LINKS)\b/;
+const sam = /\b(?:F[-_ ]?SAM|FRONT SAM|SAM DELANTER[AO]?|SAM FRONT|SAM VORN|N10\/1)\b/;
+function unit(t) {
+  const matches = [right, left, sam].map((r, i) => r.test(t) ? ['R', 'L', 'S'][i] : '').filter(Boolean);
+  return matches.length > 1 ? 'mixed' : matches[0] || '';
+}
+const fault = /\b[BCPU][0-3][0-9A-F]{3}(?:[- ]?[0-9A-F]{2})?\b/g;
+const diagnostic = /\b(?:XENTRY|XTOOL|QUICK TEST|KURZTEST|FAULT MEMORY|MEMORIA DE AVERIAS|TEST (?:BREVE|RAPIDO)|DTCS?|TROUBLE CODE|PRUEBA (?:CORTA|RAPIDA)|INFORME DE DIAGNOSTICO|FAULT ?CODE|DIAGNOSTIC TROUBLE CODE|FEHLERCODE)\b/;
+const setup = /\bSCN\b|\bCODING\b|CODIFICACION|INBETRIEBNAHME|PUESTA EN SERVICIO|INITIAL START|COMMISSIONING|CODIERUNG|\bNOT CONFIGURED\b|SIN CONFIGURAR/;
+const exempt = /\b(?:PRESUPUESTO|FACTURA|PROPUESTA|ESTIMATE|QUOTATION|INVOICE|ORDEN DE REPARACION|KOSTENVORANSCHLAG|NOTA DEL PROPIETARIO)\b/;
+
+// The fields and module names vary across export formats. Keep every excerpt
+// attached to the record or section that supplied its module name.
+const field = /^(?:ECU|CONTROLUNIT|UNIT|MODULE|SYSTEM|ECUNAME|CONTROLUNITNAME|MODULENAME|ECUID|UNIDAD|STEUERGERAET)$/i;
+const detail = /^(?:DTC|DTCCODE|CODE|FAULTCODE|STATUS|DESCRIPTION|CODING|SCN|COMMISSIONING|TIMESTAMP|DATE|FECHA|ESTADO|CODIGO|ERRORCODE|DIAGNOSTICTROUBLECODE)$/i;
+const boundary = /^(?:[A-Z]\d{1,3}(?:\/\d+|N\d+)?\b|(?:ECU|SYSTEM|UNIT|MODULE|UNIDAD|MODULO|CONTROL UNIT)\b|(?:ENGINE CONTROL|TRANSMISSION|CDI|ESP|ABS|SRS|TCM|ME|EGS|REAR SAM|SAM TRASERO|E2N7|E1N7)\b|(?:[A-Z]{2,18} ){1,4}[-–])/;
+function analyze(text, ext = 'txt') {
+  const t = text.trim();
+  check(t.length && t.length <= 3000000 && !t.includes('\0'), 'Empty, oversized or non-text input.');
+  if (ext === 'jsonl') return indexLog(t);
+  const n = normalize(t), lines = [], records = [], seen = new Set();
+  if (exempt.test(n)) {
+    return {kind: 'Supporting document', records, lines: ['Estimate, invoice or note detected. This cannot verify commissioning.']};
+  }
+  const report = diagnostic.test(n) || /"(?:DTCCODE|FAULTCODES?|DIAGNOSTICTROUBLECODES?)"\s*:/.test(n);
+  function remember(side, source, pos) {
+    if (!side || side === 'mixed' || records.length >= 36) return;
+    seen.add(side);
+    const normalized = normalize(source), codes = normalized.match(fault) || [];
+    const setting = setup.test(normalized);
+    if (codes.length || setting) records.push({side, pos, codes, setting, masked: mask(source)});
+  }
+  if (ext === 'json') {
+    let count = 0;
+    function walk(value, depth) {
+      check(++count <= 50000 && depth < 32, 'JSON exceeds structure limits.');
+      if (!Array.isArray(value)) {
+        const pairs = Object.entries(value).filter(([k, v]) => typeof v === 'string' || typeof v === 'number');
+        const header = pairs.filter(([k]) => field.test(k)).map(([k, v]) => v).join(' ');
+        const facts = pairs.filter(([k]) => detail.test(k)).map(([k, v]) => k + ' ' + v).join(' · ');
+        remember(unit(normalize(header)), facts, 'Object ' + count);
+      }
+      for (const v of Object.values(value)) if (v && typeof v === 'object') walk(v, depth + 1);
+    }
+    const value = JSON.parse(t);
+    check(value && typeof value === 'object', 'Expected a JSON record or array.');
+    walk(value, 0);
+  } else {
+    let active = '', until = 0;
+    const rows = t.split(/\r\n?|\n|\f/);
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i].trim(), pos = 'Line ' + (i + 1);
+      const a = normalize(row).replace(/^\d+[.)]\s*/, '');
+      if (!a || a.length > 850) { active = ''; continue; }
+      if (ext === 'csv') {
+        // Only consider explicit module fields before the fault description.
+        const first = a.split(/[,;\t]/, 1)[0].replace(/^"|"$/g, '').trim();
+        remember(unit(first), row, pos);
+        continue;
+      }
+      if (i > until) active = '';
+      const offset = a.search(fault);
+      const header = offset < 0 ? a : a.slice(0, offset);
+      if (boundary.test(header)) active = '';
+      // A mention in a fault description cannot start a new section.
+      const candidate = header.replace(/^(?:ECU|SYSTEM|UNIT|MODULE|CONTROL UNIT|MODULO|UNIDAD)\s*[:=]\s*/, '');
+      const side = unit(candidate);
+      if (side && ![right, left, sam].some(r => candidate.search(r) === 0)) {
+        remember(active, row, pos);
+        continue;
+      }
+      if (side === 'mixed') { active = ''; continue; }
+      if (side) { active = side; until = i + 10; }
+      remember(active, row, pos);
+    }
+  }
+  if (!report) {
+    records.length = 0;
+    lines.push('No recognized report marker. Include the test heading and module names.');
+  } else if (!seen.has('R')) {
+    lines.push('Right headlamp section unrecognized. Check the original report.');
+  } else if (!records.some(r => r.side === 'R')) {
+    lines.push('Right headlamp named with no matching fault or setup excerpt. Lamp condition remains unknown.');
+  } else {
+    lines.push('Possible right headlamp entries. Verify the module, date and fault status in the source.');
+  }
+  return {kind: 'Report review', lines, records};
+}
+
+// Browser interface. Never render document data as HTML or display file names.
+const el = id => document.getElementById(id);
+function add(box, tag, text, cls = '') {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  box.append(node);
+}
+const supported = !!navigator.serial?.requestPort;
+let busy = false;
+function setBusy(next) {
+  busy = next;
+  for (const id of ['clear', 'choose', 'review', 'sample', 'paste']) el(id).disabled = busy;
+  el('ready').disabled = busy || !supported;
+  el('probe').disabled = busy || !supported || !el('ready').checked;
+  el('print').disabled = busy || !el('results').querySelector('article');
+}
+function resetAdapter() {
+  el('ready').checked = false;
+  el('portmsg').textContent = supported ? 'No connection requested.' :
+    'Web Serial unavailable. Open the saved file in a supported desktop browser for USB checks.';
+}
+el('ready').onchange = () => setBusy(busy);
+el('probe').onclick = async () => {
+  if (!supported || busy || !el('ready').checked) return;
+  setBusy(true);
+  const msg = el('portmsg');
+  msg.textContent = 'Select your vLinker FS port or cancel.';
+  try {
+    const port = await navigator.serial.requestPort({filters: [usb]});
+    msg.textContent = 'Checking adapter identity…';
+    const result = await serialCheck(port);
+    msg.textContent = [result.kind, result.fw, result.volts + ' at the OBD socket', 'Port closed.'].join(' · ');
+  } catch (e) {
+    msg.textContent = e.name === 'NotFoundError' ? 'Selection cancelled.' :
+      e.name === 'Error' ? e.message : 'Port unavailable or disconnected. Close any other tools and check the adapter.';
+  } finally {
+    el('ready').checked = false;
+    setBusy(false);
+  }
+};
+
+function render(name, item) {
+  const box = document.createElement('article');
+  el('results').append(box);
+  add(box, 'h3', name + ' · ' + item.kind);
+  for (const line of item.lines) add(box, 'p', line);
+  const labels = {R: 'Right headlamp', L: 'Left headlamp', S: 'Front SAM'};
+  for (const side of Object.keys(labels)) {
+    const rows = item.records.filter(r => r.side === side);
+    if (!rows.length) continue;
+    add(box, 'h3', labels[side] + ' · Candidate excerpts', 'module');
+    for (const r of rows) add(box, 'div', r.pos + '  ·  ' + r.masked, 'snippet');
+  }
+  if (item.records.length >= 36) add(box, 'p', 'Only the first 36 excerpts are shown. Check the original report.');
+}
+function unreadable(name, reason) {
+  render(name, {kind: 'Skipped', lines: [reason], records: []});
+}
+function review(t, ext, name) {
+  try {
+    render(name, analyze(t, ext));
+  } catch (e) {
+    unreadable(name, e.name === 'Error' ? e.message : 'Check the input format and completeness of the file.');
+  }
+}
+function resetResults() {
+  el('results').replaceChildren();
+  el('filemsg').textContent = 'TXT, LOG, CSV, JSON or JSONL · Up to 10 files, 3 MB each';
+  setBusy(false);
+}
+function start() {
+  resetResults();
+  setBusy(true);
+  el('filemsg').textContent = 'Reading locally…';
+}
+function finish() {
+  el('filemsg').textContent = 'Finished. See report findings below.';
+  setBusy(false);
+}
+el('paste').oninput = resetResults;
+el('review').onclick = () => {
+  const t = el('paste').value.trim();
+  if (!t) {
+    resetResults();
+    el('filemsg').textContent = 'Paste report text first.';
+    return;
+  }
+  start();
+  review(t, /^[\[{]/.test(t) ? 'json' : 'txt', 'Pasted input');
+  finish();
+};
+el('sample').onclick = () => {
+  start();
+  review('Synthetic quick test\nSG SW R\nB000155 · Example stored code\nE1n9\nB000255 · Example historic code\nFront SAM\nB000355 · Example active code',
+    'txt', 'Synthetic sample · Invented codes');
+  finish();
+};
+el('choose').onclick = () => {
+  el('files').value = '';
+  el('files').click();
+};
+el('files').onchange = async e => {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+  if (files.length > 10) {
+    resetResults();
+    el('filemsg').textContent = 'Select up to 10 files at a time.';
+    return;
+  }
+  start();
+  try {
+    for (const [i, file] of files.entries()) {
+      const ext = file.name.split('.').pop().toLowerCase(), name = 'File ' + (i + 1);
+      if (!['txt', 'log', 'csv', 'json', 'jsonl'].includes(ext) || file.size > 3000000) {
+        unreadable(name, 'Unsupported file type or size above 3 MB.');
+        continue;
+      }
+      try {
+        review(await file.text(), ext, name);
+      } catch {
+        unreadable(name, 'Could not open file.');
+      }
+    }
+  } finally {
+    el('files').value = '';
+    finish();
+  }
+};
+el('clear').onclick = () => {
+  el('paste').value = '';
+  el('files').value = '';
+  resetAdapter();
+  resetResults();
+  add(el('results'), 'p', 'No results to display.');
+};
+el('print').onclick = () => window.print();
+resetAdapter();
+setBusy(false);
+</script>
+</body>
+</html>

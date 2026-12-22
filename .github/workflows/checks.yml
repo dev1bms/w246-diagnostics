@@ -1,0 +1,32 @@
+name: Offline tests
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check published files and fixture hygiene
+        run: python3 tools/check_release.py
+      - name: Test offline readers and virtual transports
+        run: |
+          python3 -m unittest discover -s tests -v
+          node --test tests/web.test.cjs
+      - name: Replay synthetic examples
+        run: |
+          python3 tools/lights.py examples/lights.jsonl
+          python3 tools/powertrain.py examples/powertrain.jsonl

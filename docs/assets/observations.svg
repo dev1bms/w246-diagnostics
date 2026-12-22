@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="338" viewBox="0 0 1200 338" role="img" aria-labelledby="title description">
+<title id="title">Same frame, different lamp condition</title>
+<desc id="description">Before wiring work, twelve samples had the payload 80 01 0C 06 FF 04. After low beam recovery, ten samples had the same payload. Lamp condition came from separate observations.</desc>
+<rect width="1200" height="338" rx="22" fill="#0b2232"/>
+<g font-family="Arial, Helvetica, sans-serif">
+  <g font-weight="bold" letter-spacing="2.2" fill="#84efd9" font-size="17">
+    <text x="44" y="42">FIELD NOTES   /   CAN 04B</text>
+    <text x="1151" y="42" text-anchor="end">W246</text>
+  </g>
+  <text x="42" y="88" font-weight="bold" font-size="37" fill="#f3f8fa">Same frame, different lamp condition</text>
+  <path d="M43 188H383M974 188H1150" stroke="#41606c"/>
+  <circle cx="55" cy="150" r="8" fill="#f3b26e"/>
+  <circle cx="55" cy="226" r="8" fill="#84efd9"/>
+  <g font-size="23" font-weight="bold" fill="#f6f9fa">
+    <text x="81" y="146">Right low beam out</text>
+    <text x="81" y="222">Right low beam working</text>
+  </g>
+  <g font-size="18" fill="#a5becb">
+    <text x="81" y="170">Before wiring repair</text>
+    <text x="81" y="246">After wiring repair</text>
+  </g>
+  <rect x="416" y="119" width="79" height="62" rx="8" fill="#84efd9"/>
+  <rect x="416" y="195" width="79" height="62" rx="8" fill="#84efd9"/>
+  <g font-size="29" text-anchor="middle" fill="#073638" font-family="Menlo,Consolas,monospace">
+    <text x="455" y="160">80</text><text x="455" y="236">80</text>
+  </g>
+  <rect x="507" y="119" width="79" height="62" rx="8" fill="#1c3948"/>
+  <rect x="507" y="195" width="79" height="62" rx="8" fill="#1c3948"/>
+  <g font-size="29" text-anchor="middle" fill="#eaf6ff" font-family="Menlo,Consolas,monospace">
+    <text x="546" y="160">01</text><text x="546" y="236">01</text>
+  </g>
+  <rect x="598" y="119" width="79" height="62" rx="8" fill="#1c3948"/>
+  <rect x="598" y="195" width="79" height="62" rx="8" fill="#1c3948"/>
+  <g font-size="29" text-anchor="middle" fill="#eaf6ff" font-family="Menlo,Consolas,monospace">
+    <text x="637" y="160">0C</text><text x="637" y="236">0C</text>
+  </g>
+  <rect x="689" y="119" width="79" height="62" rx="8" fill="#1c3948"/>
+  <rect x="689" y="195" width="79" height="62" rx="8" fill="#1c3948"/>
+  <g font-size="29" text-anchor="middle" fill="#eaf6ff" font-family="Menlo,Consolas,monospace">
+    <text x="728" y="160">06</text><text x="728" y="236">06</text>
+  </g>
+  <rect x="780" y="119" width="79" height="62" rx="8" fill="#1c3948"/>
+  <rect x="780" y="195" width="79" height="62" rx="8" fill="#1c3948"/>
+  <g font-size="29" text-anchor="middle" fill="#eaf6ff" font-family="Menlo,Consolas,monospace">
+    <text x="819" y="160">FF</text><text x="819" y="236">FF</text>
+  </g>
+  <rect x="871" y="119" width="79" height="62" rx="8" fill="#1c3948"/>
+  <rect x="871" y="195" width="79" height="62" rx="8" fill="#1c3948"/>
+  <g font-size="29" text-anchor="middle" fill="#eaf6ff" font-family="Menlo,Consolas,monospace">
+    <text x="910" y="160">04</text><text x="910" y="236">04</text>
+  </g>
+  <g font-size="21" fill="#d2e6ee" text-anchor="end">
+    <text x="1148" y="157">12 samples</text>
+    <text x="1148" y="233">10 samples</text>
+  </g>
+  <path d="M44 277H1150" stroke="#365261"/>
+  <text x="44" y="313" font-size="19" fill="#bcd1de">Selected matching payloads. Lamp condition was reported separately. Other payloads also occurred.</text>
+</g>
+</svg>
